@@ -481,6 +481,24 @@ function mkP(name, ci) {
   };
 }
 
+// Firebase speichert JS-Arrays als nummerierte Objects {0:…,1:…}
+// Diese Funktion stellt sicher dass alle Arrays wieder Arrays sind
+function normalizeG() {
+  if (!G.players) return;
+  if (!Array.isArray(G.players))   G.players   = Object.values(G.players);
+  if (!Array.isArray(G.confirmed)) G.confirmed = Object.values(G.confirmed||{});
+  if (!Array.isArray(G.bonusFirst))G.bonusFirst= Object.values(G.bonusFirst||{});
+  G.players.forEach(p => {
+    if (!Array.isArray(p.rows))  p.rows  = Object.values(p.rows||{});
+    if (!Array.isArray(p.bonus)) p.bonus = Object.values(p.bonus||{});
+    p.rows.forEach(r => {
+      if (r.crossesRound === undefined) r.crossesRound = 0;
+      if (r.turnMode === undefined) r.turnMode = null;
+    });
+    if (p.turnMode === undefined) p.turnMode = null;
+  });
+}
+
 function save() {
   if (MP && db && lobbyRef) {
     // Sync to Firebase
@@ -603,6 +621,11 @@ function subscribeToLobby(code) {
     if (!snap.exists()) { leaveLobby(); return; }
     const data = snap.val();
 
+    // Firebase kan arrays als objects teruggeven — normaliseren
+    if (data.players && !Array.isArray(data.players)) {
+      data.players = Object.values(data.players);
+    }
+
     // Update waiting room
     if (data.status === 'waiting') {
       updateWaitingRoom(data.players||[]);
@@ -611,10 +634,17 @@ function subscribeToLobby(code) {
     // Game started
     if (data.status === 'playing' && data.game) {
       const wasWaiting = document.getElementById('screen-waiting').classList.contains('active');
+      const wasScore   = document.getElementById('screen-score').classList.contains('active');
+
       G = data.game;
+      normalizeG();
+
       // Ensure my player index matches my name
-      ME = G.players.findIndex(p=>p.name===MY_NAME);
-      if (wasWaiting || document.getElementById('screen-score').classList.contains('active')) {
+      ME = G.players.findIndex(p => p.name === MY_NAME);
+      if (ME === -1) ME = 0;
+      G.active = ME;
+
+      if (wasWaiting || wasScore) {
         showGameScreen();
       }
       renderAll();
@@ -650,17 +680,21 @@ function updateWaitingRoom(players) {
 async function startMultiplayer() {
   if (!IS_HOST) return;
   const snap = await db.ref(`lobbies/${LOBBY_CODE}/players`).once('value');
-  const players = snap.val()||[];
+  let players = snap.val()||[];
+  // Firebase kann arrays als objects zurückgeben
+  if (!Array.isArray(players)) players = Object.values(players);
   if (players.length < 2) { showToast('Mindestens 2 Spieler benötigt'); return; }
 
   G = {
-    players: players.map((p,i)=>mkP(p.name, i)),
+    players: players.map((p,i) => mkP(p.name, i)),
     round:1, roller:0, active:0,
     confirmed: players.map(()=>false),
     bonusFirst:[null,null,null],
     gameOver:false
   };
-  ME = G.players.findIndex(p=>p.name===MY_NAME);
+  ME = G.players.findIndex(p => p.name === MY_NAME);
+  if (ME === -1) ME = 0;
+  G.active = ME;
 
   await db.ref(`lobbies/${LOBBY_CODE}`).update({ status:'playing', game: G });
 }
