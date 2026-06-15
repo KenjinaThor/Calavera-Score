@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Calavera"/>
+<meta name="theme-color" content="#c8a84b"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icons/icon-180x180.png"/>
+<link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152x152.png"/>
+<link rel="apple-touch-icon" sizes="167x167" href="icons/icon-167x167.png"/>
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32x32.png"/>
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3)" href="icons/splash-1125x2436.png"/>
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3)" href="icons/splash-1242x2688.png"/>
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2)" href="icons/splash-750x1334.png"/>
+<title>Calavera – Punkteblock</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@400;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{background:#2a2a2a;color:#1a1a1a;font-family:'Nunito',sans-serif;min-height:100dvh;overscroll-behavior:none;-webkit-font-smoothing:antialiased;}
+
+/* HEADER */
+.app-header{background:#1e1e1e;padding:10px 12px 0;border-bottom:1px solid #111;position:sticky;top:0;z-index:50;}
+.header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.logo{font-family:'Cinzel Decorative',cursive;font-size:1.15rem;font-weight:900;letter-spacing:3px;background:linear-gradient(135deg,#c8a84b,#f5d77a,#c8a84b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.header-right{display:flex;gap:6px;align-items:center;}
+.header-btn{background:none;border:1px solid #555;border-radius:7px;color:#999;font-family:'Cinzel',serif;font-size:0.54rem;letter-spacing:1px;padding:5px 9px;cursor:pointer;text-transform:uppercase;}
+.header-btn.danger{border-color:#c0392b;color:#e05a5a;}
+.lobby-badge{background:#1a2a1a;border:1px solid #3a7a3a;border-radius:7px;padding:4px 10px;font-family:'Cinzel',serif;font-size:0.58rem;color:#7af07a;letter-spacing:1px;}
+.offline-badge{background:#2a1a00;border:1px solid #7a5a00;border-radius:7px;padding:4px 10px;font-family:'Cinzel',serif;font-size:0.58rem;color:#c8a84b;letter-spacing:1px;}
+
+/* ROUND BAR */
+.round-bar{background:#1a1a1a;border-bottom:1px solid #111;padding:6px 12px 7px;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.round-left{display:flex;flex-direction:column;gap:1px;min-width:0;}
+.round-num{font-family:'Cinzel Decorative',cursive;font-size:0.72rem;color:#c8a84b;letter-spacing:1px;}
+.roller-info{font-family:'Cinzel',serif;font-size:0.58rem;color:#888;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.roller-name{color:#f0ece0;}
+.btn-confirm{background:linear-gradient(135deg,#1a4a1a,#2a7a2a);border:1.5px solid #3a9a3a;border-radius:10px;padding:7px 13px;color:#7af07a;font-family:'Cinzel',serif;font-size:0.58rem;letter-spacing:1px;text-transform:uppercase;cursor:pointer;white-space:nowrap;flex-shrink:0;}
+.btn-confirm.next{background:linear-gradient(135deg,#1a3a6a,#1a5aaa);border-color:#3a7aee;color:#aad0ff;}
+.btn-confirm.done{opacity:.45;cursor:default;}
+
+/* PLAYER TABS */
+.player-tabs{display:flex;overflow-x:auto;scrollbar-width:none;background:#1e1e1e;padding:0 8px;border-bottom:1px solid #111;}
+.player-tabs::-webkit-scrollbar{display:none;}
+.ptab{flex:1;min-width:56px;padding:5px 3px 7px;background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative;}
+.ptab-dot{width:8px;height:8px;border-radius:50%;}
+.ptab-name{font-family:'Cinzel',serif;font-size:0.52rem;letter-spacing:.5px;color:#666;text-transform:uppercase;white-space:nowrap;}
+.ptab-score{font-family:'Cinzel Decorative',cursive;font-size:0.8rem;color:#666;}
+.ptab.active .ptab-name,.ptab.active .ptab-score{color:#f0ece0;}
+.ptab.active{border-bottom-color:#c8a84b;}
+.ptab.is-roller .ptab-name{color:#c8a84b;}
+.ptab.is-me .ptab-name{text-decoration:underline;}
+.ptab-check{position:absolute;top:2px;right:3px;font-size:0.58rem;color:#3a9a3a;display:none;}
+.ptab.confirmed .ptab-check{display:block;}
+.ptab.confirmed .ptab-name{color:#3a9a3a;}
+
+/* HINT BAR */
+.hint-bar{padding:6px 12px;font-size:0.68rem;line-height:1.4;display:none;border-bottom:1px solid transparent;}
+.hint-bar.ok  {display:block;background:#0a1a0a;border-color:#1a4a1a;color:#6ad06a;}
+.hint-bar.warn{display:block;background:#1a1400;border-color:#4a3a00;color:#c8a84b;}
+.hint-bar.err {display:block;background:#1a0808;border-color:#4a1010;color:#e08080;}
+
+/* MAIN */
+.main-scroll{overflow-y:auto;padding:10px 8px 100px;}
+
+/* READ-ONLY OVERLAY on other players' blocks */
+.readonly-overlay{pointer-events:none;opacity:1;}
+.readonly-label{text-align:center;font-family:'Cinzel',serif;font-size:0.6rem;letter-spacing:2px;color:#888;padding:6px;text-transform:uppercase;margin-bottom:6px;}
+
+/* SCOREBLOCK */
+.scoreblock{background:#d4ccba;border-radius:10px;overflow:hidden;border:2px solid #1a1a1a;font-family:'Cinzel',serif;margin-bottom:10px;box-shadow:0 4px 16px rgba(0,0,0,.5);}
+.scoreblock.readonly{border-color:#444;opacity:.9;}
+.block-banner{background:#2e2e2e;padding:5px 10px 4px;display:flex;align-items:center;justify-content:space-between;}
+.banner-logo{font-family:'Cinzel Decorative',cursive;font-size:0.78rem;letter-spacing:3px;background:linear-gradient(90deg,#c8a84b,#f5d77a,#c8a84b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.banner-sub{font-size:0.37rem;letter-spacing:2px;color:#777;font-family:'Cinzel',serif;text-transform:uppercase;}
+.banner-player-name{font-family:'Cinzel',serif;font-size:0.65rem;color:#c8a84b;letter-spacing:1px;}
+
+.labels-row{display:flex;align-items:stretch;background:#c4bcaa;border-bottom:1.5px solid #999;}
+.lbl-ind{flex-shrink:0;border-right:1.5px solid #999;}
+.lbl-cell{flex:1;min-width:0;text-align:center;font-family:'Cinzel',serif;font-size:0.58rem;font-weight:700;padding:3px 1px;border-right:1px solid #aaa;display:flex;align-items:center;justify-content:center;}
+.lbl-cell:last-child{border-right:none;}
+.lbl-pz{background:#ddb828;color:#3a2000;border-right:1px solid #c49020;}
+.lbl-dz{background:#b0a898;color:#555;}
+.lbl-dz-neg{color:#aa1010;font-weight:900;}
+.lbl-bonus{border-left:3px solid #c0392b !important;}
+.lbl-punkte{flex-shrink:0;font-size:0.4rem;letter-spacing:.5px;color:#666;text-align:center;display:flex;align-items:center;justify-content:center;border-left:1.5px solid #999;background:#c4bcaa;font-family:'Cinzel',serif;text-transform:uppercase;}
+
+.color-row{display:flex;align-items:stretch;border-bottom:1.5px solid #999;}
+.color-row:last-of-type{border-bottom:none;}
+.row-ind{flex-shrink:0;display:flex;align-items:center;justify-content:center;border-right:1.5px solid #999;background:#c4bcaa;padding:5px 3px;}
+.row-circle{border-radius:50%;border:2.5px solid rgba(0,0,0,.2);box-shadow:inset 0 1px 3px rgba(255,255,255,.5),0 1px 2px rgba(0,0,0,.3);}
+.cell{flex:1;min-width:0;border-right:1px solid #aaa;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:filter .08s;-webkit-user-select:none;user-select:none;}
+.cell:last-child{border-right:none;}
+.cell-normal{background:#e8e0cc;}
+.cell-pz    {background:#f0d050;}
+.cell-dz    {background:#b8b0a0;background-image:repeating-linear-gradient(-45deg,transparent,transparent 3px,rgba(0,0,0,.08) 3px,rgba(0,0,0,.08) 4.5px);}
+.cell.bonus-l{border-left:3px solid #c0392b !important;}
+.cell:not(.locked):active{filter:brightness(.8);}
+.cell.locked{cursor:default;}
+.cell.marked::before,.cell.marked::after{content:'';position:absolute;border-radius:1.5px;}
+.cell-normal.marked::before,.cell-normal.marked::after,.cell-pz.marked::before,.cell-pz.marked::after{background:#1a1a1a;}
+.cell-dz.marked::before,.cell-dz.marked::after{background:#8a1010;}
+.cell.marked::before{width:58%;height:2.5px;transform:rotate(45deg);}
+.cell.marked::after {width:58%;height:2.5px;transform:rotate(-45deg);}
+.cell.pending::before,.cell.pending::after{background:#2a6a2a;}
+.cell-pz.pending::before,.cell-pz.pending::after{background:#6a6a00;}
+.cell-dz.pending::before,.cell-dz.pending::after{background:#8a2a2a;}
+.cell.frozen-last{outline:3px solid #4444cc;outline-offset:-2px;border-radius:2px;z-index:1;}
+
+.row-score{flex-shrink:0;display:flex;align-items:center;justify-content:center;border-left:1.5px solid #999;background:#dcd4c0;position:relative;}
+.row-score.is-frozen{background:#cccce8;}
+.score-auto{font-family:'Cinzel Decorative',cursive;color:#4444cc;text-align:center;width:100%;}
+.score-ph{color:#aaa;text-align:center;width:100%;font-size:0.68rem;}
+.frozen-ice{position:absolute;top:1px;right:2px;font-size:0.44rem;color:#4444cc;}
+.score-edit{background:transparent;border:none;outline:none;font-family:'Cinzel Decorative',cursive;color:#4444cc;text-align:center;width:100%;cursor:text;}
+.score-edit::placeholder{color:#888;font-size:0.65rem;font-family:'Nunito',sans-serif;}
+
+.bonus-section{background:#2a2a2a;padding:8px 10px 10px;border-top:2px solid #111;}
+.bonus-pill{background:#f0ece0;border:none;border-radius:20px;padding:5px 0;width:100%;font-family:'Cinzel',serif;font-size:0.66rem;color:#1a1a1a;cursor:default;box-shadow:0 1px 4px rgba(0,0,0,.4);text-align:center;}
+.bonus-pill.earned{background:#c8a84b;font-weight:700;}
+
+.gesamt-row{display:flex;align-items:center;justify-content:space-between;padding:7px 10px 6px;background:#1e1e1e;border-top:1px solid #111;}
+.gesamt-lbl{font-family:'Cinzel',serif;font-size:0.58rem;letter-spacing:2px;color:#777;text-transform:uppercase;}
+.gesamt-val{font-family:'Cinzel Decorative',cursive;font-size:1.3rem;color:#c8a84b;}
+
+.action-strip{display:flex;gap:7px;margin-bottom:10px;}
+.btn-freeze{flex:1;padding:10px;background:#0a0a2a;border:1.5px solid #3a3aaa;border-radius:9px;color:#8888ee;font-family:'Cinzel',serif;font-size:0.62rem;letter-spacing:1px;text-transform:uppercase;cursor:pointer;}
+.action-confirmed{text-align:center;font-family:'Cinzel',serif;font-size:0.62rem;color:#3a9a3a;letter-spacing:1px;padding:8px;margin-bottom:10px;}
+
+/* ══════════════════════════════════════
+   LOBBY / JOIN SCREENS
+   ══════════════════════════════════════ */
+.lobby-screen{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:40px 20px 80px;background:#1a1a1a;}
+.lobby-logo{font-family:'Cinzel Decorative',cursive;font-size:2rem;font-weight:900;letter-spacing:4px;background:linear-gradient(135deg,#c8a84b,#f5d77a,#c8a84b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:4px;text-align:center;}
+.lobby-sub{font-family:'Cinzel',serif;font-size:0.6rem;letter-spacing:3px;color:#666;text-transform:uppercase;margin-bottom:36px;}
+.lobby-skull{font-size:3rem;margin-bottom:16px;}
+
+.lobby-card{background:#252525;border:1px solid #333;border-radius:14px;padding:20px;width:100%;max-width:360px;margin-bottom:14px;}
+.lobby-card-title{font-family:'Cinzel',serif;font-size:0.72rem;letter-spacing:2px;color:#c8a84b;text-transform:uppercase;margin-bottom:14px;}
+.lobby-input{width:100%;background:#1a1a1a;border:1.5px solid #444;border-radius:10px;padding:12px 14px;color:#f0ece0;font-family:'Nunito',sans-serif;font-size:1rem;font-weight:700;outline:none;margin-bottom:10px;}
+.lobby-input:focus{border-color:#c8a84b;}
+.lobby-input.code-input{font-size:1.6rem;letter-spacing:8px;text-align:center;text-transform:uppercase;font-family:'Cinzel Decorative',cursive;}
+.lobby-input::placeholder{color:#555;font-weight:400;font-size:0.9rem;letter-spacing:0;}
+.btn-lobby{width:100%;padding:14px;border:none;border-radius:10px;font-family:'Cinzel',serif;font-size:0.8rem;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:.12s;}
+.btn-lobby:active{transform:scale(.98);}
+.btn-lobby.primary{background:linear-gradient(135deg,#6a4a08,#c8a84b,#6a4a08);color:#0d0d0d;font-weight:900;}
+.btn-lobby.secondary{background:#252525;border:1px solid #555;color:#888;margin-top:8px;}
+.lobby-divider{text-align:center;font-size:0.62rem;color:#555;margin:6px 0;letter-spacing:1px;font-family:'Cinzel',serif;}
+.lobby-error{background:#1a0808;border:1px solid #5a1a1a;border-radius:8px;padding:10px 14px;font-size:0.75rem;color:#e08080;margin-top:10px;display:none;}
+.lobby-error.show{display:block;}
+
+/* WAITING ROOM */
+.waiting-room{min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:32px 16px 80px;background:#1a1a1a;}
+.waiting-code-box{background:#252525;border:1.5px solid #c8a84b;border-radius:14px;padding:20px 24px;text-align:center;margin-bottom:24px;width:100%;max-width:360px;}
+.waiting-code-label{font-family:'Cinzel',serif;font-size:0.6rem;letter-spacing:3px;color:#888;text-transform:uppercase;margin-bottom:8px;}
+.waiting-code{font-family:'Cinzel Decorative',cursive;font-size:2.8rem;color:#c8a84b;letter-spacing:12px;}
+.waiting-hint{font-size:0.7rem;color:#666;margin-top:6px;font-family:'Cinzel',serif;}
+.waiting-players{width:100%;max-width:360px;margin-bottom:24px;}
+.waiting-player-row{display:flex;align-items:center;gap:10px;background:#252525;border:1px solid #333;border-radius:10px;padding:10px 14px;margin-bottom:8px;}
+.waiting-dot{width:10px;height:10px;border-radius:50%;background:#3a9a3a;}
+.waiting-dot.pending{background:#555;}
+.waiting-player-name{flex:1;font-family:'Cinzel',serif;font-size:0.82rem;color:#f0ece0;}
+.waiting-player-badge{font-size:0.58rem;color:#888;font-family:'Cinzel',serif;letter-spacing:1px;}
+.btn-start-mp{width:100%;max-width:360px;padding:15px;background:linear-gradient(135deg,#6a4a08,#c8a84b,#6a4a08);border:none;border-radius:12px;color:#0d0d0d;font-family:'Cinzel Decorative',cursive;font-size:0.9rem;font-weight:900;letter-spacing:2px;cursor:pointer;box-shadow:0 4px 20px rgba(200,168,75,.3);}
+.btn-start-mp:disabled{opacity:.4;cursor:not-allowed;transform:none!important;}
+.btn-leave{width:100%;max-width:360px;margin-top:10px;padding:12px;background:none;border:1px solid #444;border-radius:10px;color:#666;font-family:'Cinzel',serif;font-size:0.72rem;letter-spacing:1px;cursor:pointer;text-transform:uppercase;}
+
+/* SETUP (local) */
+.setup-wrap{padding:18px 12px;}
+.setup-title{font-family:'Cinzel Decorative',cursive;font-size:1rem;color:#c8a84b;text-align:center;margin-bottom:20px;letter-spacing:2px;}
+.player-list{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;}
+.p-row{display:flex;align-items:center;gap:10px;background:#333;border:1px solid #444;border-radius:10px;padding:10px 12px;}
+.p-swatch{width:18px;height:18px;border-radius:50%;flex-shrink:0;border:2px solid rgba(255,255,255,.15);}
+.p-input{flex:1;background:transparent;border:none;outline:none;color:#f0ece0;font-family:'Nunito',sans-serif;font-size:0.95rem;font-weight:700;}
+.p-input::placeholder{color:#666;}
+.p-rm{background:none;border:none;color:#666;cursor:pointer;font-size:1rem;padding:2px 6px;}
+.btn-add{width:100%;padding:10px;background:#333;border:1px dashed #555;border-radius:10px;color:#666;cursor:pointer;font-family:'Cinzel',serif;font-size:0.7rem;letter-spacing:2px;text-transform:uppercase;}
+.btn-add:hover{border-color:#c8a84b;color:#c8a84b;}
+.btn-start{width:100%;padding:15px;margin-top:20px;background:linear-gradient(135deg,#6a4a08,#c8a84b,#6a4a08);border:none;border-radius:12px;color:#0d0d0d;font-family:'Cinzel Decorative',cursive;font-size:0.9rem;font-weight:900;letter-spacing:2px;cursor:pointer;box-shadow:0 4px 20px rgba(200,168,75,.3);}
+.btn-start-mp-lobby{width:100%;padding:15px;margin-top:12px;background:#1a2a1a;border:1.5px solid #3a7a3a;border-radius:12px;color:#7af07a;font-family:'Cinzel',serif;font-size:0.82rem;letter-spacing:2px;cursor:pointer;text-transform:uppercase;}
+
+/* RANKING */
+.rank-wrap{padding:14px 12px;}
+.rank-title{font-family:'Cinzel Decorative',cursive;font-size:0.9rem;color:#c8a84b;text-align:center;margin-bottom:14px;letter-spacing:2px;}
+.rank-list{display:flex;flex-direction:column;gap:7px;}
+.rank-card{display:flex;align-items:center;gap:10px;background:#333;border:1px solid #444;border-radius:10px;padding:10px 14px;}
+.rank-card.first{border-color:#c8a84b;background:#2a2000;}
+.rank-medal{font-size:1.3rem;width:22px;text-align:center;}
+.rank-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0;}
+.rank-name{flex:1;font-family:'Cinzel',serif;font-size:0.8rem;color:#f0ece0;}
+.rank-sub{font-size:0.6rem;color:#666;margin-top:1px;}
+.rank-pts{font-family:'Cinzel Decorative',cursive;font-size:1.2rem;color:#c8a84b;}
+
+/* RULES */
+.rules-wrap{padding:14px 12px;}
+.rules-title{font-family:'Cinzel Decorative',cursive;font-size:0.9rem;color:#c8a84b;text-align:center;margin-bottom:12px;}
+.pdf-btn{display:flex;align-items:center;justify-content:center;gap:10px;background:#2a1a00;border:1px solid #c8a84b;border-radius:10px;padding:14px;color:#c8a84b;text-decoration:none;font-family:'Cinzel',serif;font-size:0.78rem;letter-spacing:1px;margin-bottom:10px;}
+.rules-note{font-size:0.65rem;color:#666;text-align:center;margin-bottom:14px;line-height:1.6;}
+.rule-card{background:#333;border:1px solid #444;border-radius:8px;padding:10px 12px;margin-bottom:7px;}
+.rule-card h3{font-family:'Cinzel',serif;font-size:0.64rem;letter-spacing:2px;color:#2ec4b6;text-transform:uppercase;margin-bottom:5px;}
+.rule-card p,.rule-card li{font-size:0.74rem;line-height:1.6;color:#bbb;}
+.rule-card ul{padding-left:14px;}
+
+/* SHEETS */
+.sheet-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:200;align-items:flex-end;justify-content:center;}
+.sheet-overlay.open{display:flex;}
+.sheet{background:#1a1a1a;border:1px solid #333;border-bottom:none;border-radius:18px 18px 0 0;width:100%;max-width:480px;padding:16px 16px calc(env(safe-area-inset-bottom)+18px);animation:slideUp .2s ease;}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.sheet-handle{width:34px;height:3px;background:#444;border-radius:2px;margin:0 auto 12px;}
+.sheet-title{font-family:'Cinzel',serif;font-size:0.78rem;letter-spacing:2px;color:#8888ee;text-align:center;margin-bottom:6px;text-transform:uppercase;}
+.sheet-hint{font-size:0.68rem;color:#888;text-align:center;margin-bottom:14px;line-height:1.5;}
+.freeze-options{display:flex;flex-direction:column;gap:7px;}
+.freeze-opt{display:flex;align-items:center;justify-content:space-between;background:#1e1e2e;border:1.5px solid;border-radius:10px;padding:12px 14px;cursor:pointer;}
+.freeze-opt:active{opacity:.8;}
+.freeze-opt-left{display:flex;align-items:center;gap:9px;}
+.freeze-dot{width:13px;height:13px;border-radius:50%;}
+.freeze-name{font-family:'Cinzel',serif;font-size:0.78rem;color:#f0ece0;}
+.freeze-score{font-family:'Cinzel Decorative',cursive;font-size:1rem;color:#c8a84b;}
+.sheet-cancel{width:100%;padding:10px;background:none;border:none;color:#666;font-family:'Cinzel',serif;font-size:0.68rem;letter-spacing:1px;cursor:pointer;text-transform:uppercase;margin-top:4px;}
+
+/* GAME OVER */
+.gameover-overlay{position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:600;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow-y:auto;padding:32px 16px calc(env(safe-area-inset-bottom)+32px);}
+.gameover-title{font-family:'Cinzel Decorative',cursive;font-size:1.8rem;font-weight:900;letter-spacing:4px;background:linear-gradient(135deg,#c8a84b,#f5d77a,#c8a84b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:4px;text-align:center;}
+.gameover-sub{font-family:'Cinzel',serif;font-size:0.65rem;letter-spacing:3px;color:#888;text-transform:uppercase;margin-bottom:28px;text-align:center;}
+.gameover-podium{display:flex;flex-direction:column;gap:10px;width:100%;max-width:400px;margin-bottom:28px;}
+.go-card{display:flex;align-items:center;gap:12px;border-radius:12px;padding:14px 16px;border:1.5px solid;}
+.go-card.rank1{background:#2a2000;border-color:#c8a84b;}
+.go-card.rank2{background:#1e1e1e;border-color:#777;}
+.go-card.rank3{background:#1e1e1e;border-color:#8a5a2a;}
+.go-card.rank4{background:#1a1a1a;border-color:#333;}
+.go-medal{font-size:1.8rem;width:32px;text-align:center;}
+.go-dot{width:14px;height:14px;border-radius:50%;flex-shrink:0;}
+.go-info{flex:1;}
+.go-name{font-family:'Cinzel',serif;font-size:0.9rem;color:#f0ece0;}
+.go-detail{font-size:0.62rem;color:#888;margin-top:2px;}
+.go-pts{font-family:'Cinzel Decorative',cursive;font-size:1.5rem;color:#c8a84b;}
+.go-winner-badge{font-size:0.58rem;letter-spacing:2px;color:#c8a84b;font-family:'Cinzel',serif;text-transform:uppercase;margin-top:1px;}
+.go-btn{width:100%;max-width:400px;padding:15px;background:linear-gradient(135deg,#6a4a08,#c8a84b,#6a4a08);border:none;border-radius:12px;color:#0d0d0d;font-family:'Cinzel Decorative',cursive;font-size:0.9rem;font-weight:900;letter-spacing:2px;cursor:pointer;margin-bottom:10px;}
+.go-btn-sec{width:100%;max-width:400px;padding:12px;background:none;border:1px solid #444;border-radius:10px;color:#666;font-family:'Cinzel',serif;font-size:0.72rem;letter-spacing:1px;cursor:pointer;text-transform:uppercase;}
+
+/* SYNC INDICATOR */
+.sync-dot{width:7px;height:7px;border-radius:50%;background:#3a9a3a;display:inline-block;margin-right:5px;animation:pulse 2s infinite;}
+.sync-dot.offline{background:#9a3a3a;animation:none;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+
+/* TOAST */
+.toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:#1e1e1e;border:1px solid #444;border-radius:18px;padding:8px 18px;font-size:0.72rem;color:#f0ece0;opacity:0;pointer-events:none;transition:opacity .3s;z-index:500;white-space:nowrap;max-width:88vw;text-align:center;overflow:hidden;text-overflow:ellipsis;}
+.toast.show{opacity:1;}
+
+/* BOTTOM NAV */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#1a1a1a;border-top:1px solid #333;display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:100;}
+.bnav{flex:1;background:none;border:none;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;color:#555;font-size:0.5rem;font-family:'Cinzel',serif;letter-spacing:.5px;text-transform:uppercase;}
+.bnav .icon{font-size:1.2rem;line-height:1;}
+.bnav.active{color:#c8a84b;}
+
+.screen{display:none;}
+.screen.active{display:block;}
+</style>
+</head>
+<body>
+
+<!-- APP HEADER (hidden on lobby screens) -->
+<div class="app-header" id="app-header" style="display:none;">
+  <div class="header-top">
+    <div class="logo">💀 Calavera</div>
+    <div class="header-right">
+      <span id="sync-indicator"></span>
+      <span id="lobby-indicator"></span>
+      <button class="header-btn danger" onclick="newGame()">🔄 Neu</button>
+    </div>
+  </div>
+</div>
+<div class="round-bar" id="round-bar" style="display:none;">
+  <div class="round-left">
+    <div class="round-num" id="round-num">Runde 1</div>
+    <div class="roller-info">🎲 <span class="roller-name" id="roller-name">–</span></div>
+  </div>
+  <button class="btn-confirm" id="confirm-btn" onclick="onConfirm()">✓ Bestätigen</button>
+</div>
+<div class="hint-bar" id="hint-bar"></div>
+<div class="player-tabs" id="player-tabs" style="display:none;"></div>
+
+<!-- ══ LOBBY SCREEN ══ -->
+<div id="screen-lobby" class="screen active">
+  <div class="lobby-screen">
+    <div class="lobby-skull">💀</div>
+    <div class="lobby-logo">Calavera</div>
+    <div class="lobby-sub">Jetzt wird abgeräumt</div>
+
+    <div class="lobby-card">
+      <div class="lobby-card-title">🌐 Multiplayer – Lobby erstellen</div>
+      <input class="lobby-input" id="host-name" type="text" placeholder="Dein Name" maxlength="20" autocomplete="off"/>
+      <button class="btn-lobby primary" onclick="createLobby()">Lobby erstellen</button>
+    </div>
+
+    <div class="lobby-divider">— oder —</div>
+
+    <div class="lobby-card">
+      <div class="lobby-card-title">🔑 Lobby beitreten</div>
+      <input class="lobby-input" id="join-name" type="text" placeholder="Dein Name" maxlength="20" autocomplete="off"/>
+      <input class="lobby-input code-input" id="join-code" type="text" placeholder="CODE" maxlength="4" autocomplete="off" oninput="this.value=this.value.toUpperCase()"/>
+      <button class="btn-lobby primary" onclick="joinLobby()">Beitreten</button>
+      <div class="lobby-error" id="join-error"></div>
+    </div>
+
+    <div class="lobby-divider">— oder —</div>
+
+    <div class="lobby-card">
+      <div class="lobby-card-title">📱 Lokal spielen</div>
+      <button class="btn-lobby secondary" onclick="showScreen('setup')">Lokales Spiel starten</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ WAITING ROOM ══ -->
+<div id="screen-waiting" class="screen">
+  <div class="waiting-room">
+    <div style="font-family:'Cinzel Decorative',cursive;font-size:1.2rem;color:#c8a84b;margin-bottom:20px;letter-spacing:2px;">Warteraum</div>
+    <div class="waiting-code-box">
+      <div class="waiting-code-label">Eintrittscode</div>
+      <div class="waiting-code" id="waiting-code">––––</div>
+      <div class="waiting-hint">Teile diesen Code mit deinen Mitspielern</div>
+    </div>
+    <div class="waiting-players" id="waiting-players"></div>
+    <button class="btn-start-mp" id="btn-start-mp" onclick="startMultiplayer()" disabled>Spiel starten</button>
+    <button class="btn-leave" onclick="leaveLobby()">Lobby verlassen</button>
+  </div>
+</div>
+
+<!-- ══ SCORE SCREEN ══ -->
+<div id="screen-score" class="screen">
+  <div class="main-scroll"><div style="height:8px"></div><div id="block-container"></div></div>
+</div>
+
+<!-- ══ RANKING ══ -->
+<div id="screen-ranking" class="screen">
+  <div class="main-scroll rank-wrap">
+    <div class="rank-title">🏆 Rangliste</div>
+    <div class="rank-list" id="rank-list"></div>
+  </div>
+</div>
+
+<!-- ══ SETUP (local) ══ -->
+<div id="screen-setup" class="screen">
+  <div class="setup-wrap">
+    <div class="setup-title">💀 Spieler einrichten</div>
+    <div class="player-list" id="player-list"></div>
+    <button class="btn-add" onclick="addPlayer()">+ Spieler hinzufügen</button>
+    <button class="btn-start" onclick="startGame()">Lokal spielen</button>
+    <button class="btn-start-mp-lobby" onclick="showScreen('lobby')">← Zurück zur Lobby</button>
+  </div>
+</div>
+
+<!-- ══ RULES ══ -->
+<div id="screen-rules" class="screen">
+  <div class="main-scroll rules-wrap">
+    <div class="rules-title">📄 Spielregeln</div>
+    <a href="anleitung.pdf" class="pdf-btn" target="_blank"><span style="font-size:1.5rem">📄</span><span>Vollständige Anleitung<br><small style="font-size:.62rem;opacity:.7;font-family:'Nunito',sans-serif;">PDF · auch offline</small></span></a>
+    <p class="rules-note">💡 Beim ersten Öffnen gecacht – danach offline verfügbar.</p>
+    <div class="rule-card"><h3>🎲 Ablauf</h3><p>Jüngster Spieler beginnt. Alle 6 Würfel, bis zu 2× neu. Kreuze eintragen → Runde bestätigen → nächster Spieler.</p></div>
+    <div class="rule-card"><h3>🌹 Joker</h3><p>Joker = Farbe deiner Wahl. Entweder ALLE Joker ODER alle Würfel einer Farbe – nie mischen!</p></div>
+    <div class="rule-card"><h3>💀 Totenkopf 1–2</h3><p>Totenköpfe beiseitelegen. Aktiver Spieler wählt zuerst, dann müssen alle Mitspieler eintragen.</p></div>
+    <div class="rule-card"><h3>☠️ Totenkopf 3+</h3><p>Fluch! Aktiver Spieler trägt nichts ein. Alle Mitspieler müssen das Ergebnis nehmen.</p></div>
+    <div class="rule-card"><h3>❄️ Einfrieren</h3><p>Nur in der Punktezone: ≥2 Joker → 4/5/6 Pkt · ≥3 Joker → 8/10 Pkt. Keine Kreuze dabei!</p></div>
+    <div class="rule-card"><h3>⚠️ Todeszone</h3><p>Graue Felder (4, 0, −3). Beim Betreten sofort einfrieren.</p></div>
+    <div class="rule-card"><h3>💰 Bonus</h3><p>Erster bis zur Linie: 1.=4, 2.=5, 3.=6 Pkt. Alle anderen: 2/3/4 Pkt.</p></div>
+  </div>
+</div>
+
+<!-- FREEZE SHEET -->
+<div class="sheet-overlay" id="freeze-sheet" onclick="if(event.target===this)closeFreezeSheet()">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">❄️ Einfrieren</div>
+    <div class="sheet-hint">Wähle die Reihe die du einfrieren möchtest.<br>Die Punkte werden automatisch eingetragen.</div>
+    <div class="freeze-options" id="freeze-options"></div>
+    <button class="sheet-cancel" onclick="closeFreezeSheet()">Abbrechen</button>
+  </div>
+</div>
+
+<!-- GAME OVER -->
+<div class="gameover-overlay" id="gameover-overlay" style="display:none;">
+  <div class="gameover-title">💀 Spielende</div>
+  <div class="gameover-sub">Jetzt wird abgerechnet</div>
+  <div class="gameover-podium" id="gameover-podium"></div>
+  <button class="go-btn" onclick="restartGame()">💀 Neues Spiel</button>
+  <button class="go-btn-sec" onclick="showScreen('lobby')">← Zur Lobby</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<nav class="bottom-nav" id="bottom-nav" style="display:none;">
+  <button class="bnav active" id="bnav-score"   onclick="showScreen('score')">  <span class="icon">📊</span>Punkte</button>
+  <button class="bnav"        id="bnav-ranking" onclick="showScreen('ranking')"><span class="icon">🏆</span>Rang</button>
+  <button class="bnav"        id="bnav-setup"   onclick="showScreen('setup')">  <span class="icon">⚙️</span>Spieler</button>
+  <button class="bnav"        id="bnav-rules"   onclick="showScreen('rules')">  <span class="icon">📄</span>Regeln</button>
+</nav>
+
+<script>
+// ══════════════════════════════════════════════
+// FIREBASE CONFIG
+// Kostenlose Firebase Realtime Database
+// → Ersetze mit deiner eigenen Firebase-Konfiguration
+// → Anleitung: https://firebase.google.com/docs/web/setup
+// ══════════════════════════════════════════════
+const FIREBASE_CONFIG = {
+  apiKey:            "AIzaSyD2VzC2hkDSaaFjsQj3Wp-7L47DnSndp2g",
+  authDomain:        "calavera-d25fd.firebaseapp.com",
+  databaseURL:       "https://calavera-d25fd-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId:         "calavera-d25fd",
+  storageBucket:     "calavera-d25fd.firebasestorage.app",
+  messagingSenderId: "692146358536",
+  appId:             "1:692146358536:web:4e82d3f54c9fdf64e044bd",
+  measurementId:     "G-FMBFTKWLPT"
+};
+
+let db = null;
+let lobbyRef = null;
+let myUnsubscribe = null;
+
+function initFirebase() {
+  try {
+    if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+    db = firebase.database();
+    return true;
+  } catch(e) {
+    console.warn('Firebase not configured:', e.message);
+    return false;
+  }
+}
+
+// ══════════════════════════════════════════════
+// GAME CONSTANTS
+// ══════════════════════════════════════════════
+const TOTAL = 13;
+const PZ    = 5;
+const DZ    = 10;
+const BL    = [3, 6, 9];
+const BL_THRESHOLD = [3, 6, 9];
+const PZ_LABELS = [4, 5, 6, 8, 10];
+const DZ_LABELS = [4, 0, -3];
+const BONUS_DEF = [[4,2],[5,3],[6,4]];
+const COLORS = [
+  {id:'orange', label:'Orange', hex:'#f47c3c'},
+  {id:'pink',   label:'Rosa',   hex:'#e87eb8'},
+  {id:'teal',   label:'Teal',   hex:'#2ec4b6'},
+  {id:'black',  label:'Schwarz',hex:'#444444'},
+];
+const PC = ['#f47c3c','#e87eb8','#2ec4b6','#555','#c8a84b','#e05a7a'];
+
+function scoreAtPos(crosses) {
+  if (crosses >= PZ+1 && crosses <= DZ) return PZ_LABELS[crosses-PZ-1];
+  if (crosses > DZ && crosses <= TOTAL)  return DZ_LABELS[crosses-DZ-1];
+  return null;
+}
+
+// ══════════════════════════════════════════════
+// STATE
+// G = full game state (synced to Firebase in MP mode)
+// ME = my player index (null = spectator/host-only)
+// MP = multiplayer mode active
+// ══════════════════════════════════════════════
+let G = { players:[], round:1, roller:0, active:0, confirmed:[], bonusFirst:[null,null,null], gameOver:false };
+let ME = null;        // my player index
+let MP = false;       // multiplayer mode
+let LOBBY_CODE = '';  // current lobby code
+let IS_HOST = false;  // am I the host?
+let MY_NAME = '';
+
+function mkP(name, ci) {
+  return {
+    name, ci,
+    rows: COLORS.map(()=>({crosses:0, crossesRound:0, frozen:false, score:null})),
+    bonus:[null,null,null],
+    turnMode:null,
+  };
+}
+
+function save() {
+  if (MP && db && lobbyRef) {
+    // Sync to Firebase
+    lobbyRef.child('game').set(G).catch(e => console.warn('Sync error:', e));
+  } else {
+    localStorage.setItem('cala_local', JSON.stringify(G));
+  }
+}
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+function init() {
+  initFirebase();
+
+  // Check for lobby code in URL hash e.g. #JOIN/ABCD/PlayerName
+  const hash = window.location.hash;
+  if (hash.startsWith('#JOIN/')) {
+    const parts = hash.slice(1).split('/');
+    if (parts[1]) document.getElementById('join-code').value = parts[1];
+    if (parts[2]) document.getElementById('join-name').value = decodeURIComponent(parts[2]);
+    window.location.hash = '';
+  }
+
+  // Restore local game
+  try {
+    const s = localStorage.getItem('cala_local');
+    if (s) G = JSON.parse(s);
+  } catch(e){}
+  if (!G.players || G.players.length < 2) {
+    G = {players:[mkP('Sami',0),mkP('Ina',1)],round:1,roller:0,active:0,
+         confirmed:[false,false],bonusFirst:[null,null,null],gameOver:false};
+  }
+  if (!G.confirmed || G.confirmed.length !== G.players.length)
+    G.confirmed = G.players.map(()=>false);
+  G.players.forEach(p=>p.rows.forEach(r=>{if(r.crossesRound===undefined)r.crossesRound=0;}));
+
+  renderSetup();
+  showScreen('lobby');
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+
+// ══════════════════════════════════════════════
+// LOBBY — MULTIPLAYER
+// ══════════════════════════════════════════════
+function genCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  return Array.from({length:4},()=>chars[Math.floor(Math.random()*chars.length)]).join('');
+}
+
+async function createLobby() {
+  const name = document.getElementById('host-name').value.trim();
+  if (!name) { document.getElementById('host-name').focus(); showToast('Bitte Namen eingeben'); return; }
+  if (!db) { showToast('Firebase nicht konfiguriert – lokales Spiel starten'); return; }
+
+  MY_NAME = name;
+  IS_HOST = true;
+  MP = true;
+
+  let code, exists = true;
+  while (exists) {
+    code = genCode();
+    const snap = await db.ref(`lobbies/${code}`).once('value');
+    exists = snap.exists();
+  }
+  LOBBY_CODE = code;
+
+  const hostPlayer = { name, ci: 0, ready: true };
+  await db.ref(`lobbies/${code}`).set({
+    host: name,
+    status: 'waiting',
+    players: [hostPlayer],
+    game: null,
+    created: Date.now()
+  });
+
+  ME = 0;
+  subscribeToLobby(code);
+  document.getElementById('waiting-code').textContent = code;
+  showScreen('waiting');
+  updateWaitingRoom();
+}
+
+async function joinLobby() {
+  const name = document.getElementById('join-name').value.trim();
+  const code = document.getElementById('join-code').value.trim().toUpperCase();
+  const err  = document.getElementById('join-error');
+  err.classList.remove('show');
+
+  if (!name) { document.getElementById('join-name').focus(); showToast('Bitte Namen eingeben'); return; }
+  if (code.length !== 4) { showToast('4-stelligen Code eingeben'); return; }
+  if (!db) { showToast('Firebase nicht konfiguriert'); return; }
+
+  const snap = await db.ref(`lobbies/${code}`).once('value');
+  if (!snap.exists()) { err.textContent='Lobby nicht gefunden'; err.classList.add('show'); return; }
+  const lobby = snap.val();
+  if (lobby.status !== 'waiting') { err.textContent='Spiel läuft bereits'; err.classList.add('show'); return; }
+  if ((lobby.players||[]).length >= 4) { err.textContent='Lobby ist voll (max. 4)'; err.classList.add('show'); return; }
+  if ((lobby.players||[]).some(p=>p.name===name)) { err.textContent='Name bereits vergeben'; err.classList.add('show'); return; }
+
+  MY_NAME = name;
+  IS_HOST = false;
+  MP = true;
+  LOBBY_CODE = code;
+
+  const players = [...(lobby.players||[]), {name, ci:(lobby.players||[]).length, ready:true}];
+  ME = players.length - 1;
+  await db.ref(`lobbies/${code}/players`).set(players);
+
+  subscribeToLobby(code);
+  document.getElementById('waiting-code').textContent = code;
+  showScreen('waiting');
+}
+
+function subscribeToLobby(code) {
+  if (myUnsubscribe) myUnsubscribe();
+  lobbyRef = db.ref(`lobbies/${code}`);
+
+  lobbyRef.on('value', snap => {
+    if (!snap.exists()) { leaveLobby(); return; }
+    const data = snap.val();
+
+    // Update waiting room
+    if (data.status === 'waiting') {
+      updateWaitingRoom(data.players||[]);
+    }
+
+    // Game started
+    if (data.status === 'playing' && data.game) {
+      const wasWaiting = document.getElementById('screen-waiting').classList.contains('active');
+      G = data.game;
+      // Ensure my player index matches my name
+      ME = G.players.findIndex(p=>p.name===MY_NAME);
+      if (wasWaiting || document.getElementById('screen-score').classList.contains('active')) {
+        showGameScreen();
+      }
+      renderAll();
+      if (G.gameOver) showGameOver();
+    }
+  });
+
+  myUnsubscribe = () => lobbyRef.off('value');
+}
+
+function updateWaitingRoom(players) {
+  if (!players) {
+    db.ref(`lobbies/${LOBBY_CODE}/players`).once('value', snap => {
+      updateWaitingRoom(snap.val()||[]);
+    });
+    return;
+  }
+  const el = document.getElementById('waiting-players');
+  el.innerHTML = players.map((p,i)=>`
+    <div class="waiting-player-row">
+      <div class="waiting-dot"></div>
+      <div class="waiting-player-name">${p.name}${p.name===MY_NAME?' (Du)':''}</div>
+      <div class="waiting-player-badge">${i===0?'👑 Host':'Spieler '+(i+1)}</div>
+    </div>`).join('');
+
+  const btn = document.getElementById('btn-start-mp');
+  btn.disabled = !IS_HOST || players.length < 2;
+  btn.textContent = IS_HOST
+    ? (players.length < 2 ? 'Warten auf Mitspieler…' : `Spiel starten (${players.length} Spieler)`)
+    : 'Warten auf Host…';
+}
+
+async function startMultiplayer() {
+  if (!IS_HOST) return;
+  const snap = await db.ref(`lobbies/${LOBBY_CODE}/players`).once('value');
+  const players = snap.val()||[];
+  if (players.length < 2) { showToast('Mindestens 2 Spieler benötigt'); return; }
+
+  G = {
+    players: players.map((p,i)=>mkP(p.name, i)),
+    round:1, roller:0, active:0,
+    confirmed: players.map(()=>false),
+    bonusFirst:[null,null,null],
+    gameOver:false
+  };
+  ME = G.players.findIndex(p=>p.name===MY_NAME);
+
+  await db.ref(`lobbies/${LOBBY_CODE}`).update({ status:'playing', game: G });
+}
+
+async function leaveLobby() {
+  if (myUnsubscribe) { myUnsubscribe(); myUnsubscribe=null; }
+  if (LOBBY_CODE && db) {
+    if (IS_HOST) {
+      await db.ref(`lobbies/${LOBBY_CODE}`).remove().catch(()=>{});
+    } else {
+      const snap = await db.ref(`lobbies/${LOBBY_CODE}/players`).once('value');
+      const players = (snap.val()||[]).filter(p=>p.name!==MY_NAME);
+      await db.ref(`lobbies/${LOBBY_CODE}/players`).set(players).catch(()=>{});
+    }
+  }
+  MP = false; ME = null; IS_HOST = false; LOBBY_CODE = '';
+  showScreen('lobby');
+}
+
+// ══════════════════════════════════════════════
+// SHOW GAME SCREEN (shared entry point)
+// ══════════════════════════════════════════════
+function showGameScreen() {
+  document.getElementById('app-header').style.display = 'block';
+  document.getElementById('bottom-nav').style.display = 'flex';
+  // Set active tab to my own player
+  G.active = ME !== null ? ME : 0;
+  // Update lobby/offline badge
+  const li = document.getElementById('lobby-indicator');
+  const si = document.getElementById('sync-indicator');
+  if (MP) {
+    li.innerHTML = `<span class="lobby-badge">🌐 ${LOBBY_CODE}</span>`;
+    si.innerHTML = `<span class="sync-dot" title="Verbunden"></span>`;
+  } else {
+    li.innerHTML = `<span class="offline-badge">📱 Lokal</span>`;
+    si.innerHTML = '';
+  }
+  showScreen('score');
+}
+
+// ══════════════════════════════════════════════
+// LOCAL GAME
+// ══════════════════════════════════════════════
+function startGame() {
+  MP = false; ME = null;
+  const names = G.players.map(p=>p.name);
+  G = {players:names.map((n,i)=>mkP(n,i)),round:1,roller:0,active:0,
+       confirmed:names.map(()=>false),bonusFirst:[null,null,null],gameOver:false};
+  save();
+  showGameScreen();
+  renderAll();
+}
+
+// ══════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════
+function showScreen(n) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(`screen-${n}`).classList.add('active');
+
+  const inGame = ['score','ranking','setup','rules'].includes(n);
+  document.getElementById('app-header').style.display = inGame ? 'block' : 'none';
+  document.getElementById('bottom-nav').style.display = inGame ? 'flex' : 'none';
+  document.getElementById('round-bar').style.display  = (n==='score'&&G.players.length>0) ? 'flex' : 'none';
+  document.getElementById('player-tabs').style.display = (n==='score'&&G.players.length>0) ? 'flex' : 'none';
+  document.getElementById('hint-bar').className = 'hint-bar';
+
+  document.querySelectorAll('.bnav').forEach(b=>b.classList.remove('active'));
+  const nb = document.getElementById(`bnav-${n}`);
+  if (nb) nb.classList.add('active');
+
+  if (n==='score') updateHint();
+}
+
+// ══════════════════════════════════════════════
+// RENDER
+// ══════════════════════════════════════════════
+function renderAll() {
+  renderHeader();
+  renderTabs();
+  renderBlock();
+  renderSetup();
+  renderRanking();
+  updateHint();
+}
+
+function renderHeader() {
+  const on = G.players.length > 0;
+  document.getElementById('round-bar').style.display    = on ? 'flex' : 'none';
+  document.getElementById('player-tabs').style.display  = on ? 'flex' : 'none';
+  document.getElementById('round-num').textContent  = `Runde ${G.round}`;
+  document.getElementById('roller-name').textContent = G.players[G.roller]?.name||'–';
+
+  const allOk = G.confirmed.every(Boolean);
+  const meOk  = G.confirmed[G.active];
+  const btn   = document.getElementById('confirm-btn');
+
+  // In MP mode, only show confirm for my own player
+  const isMyTurn = !MP || G.active === ME;
+
+  if (allOk) { btn.textContent='▶ Nächste Runde'; btn.className='btn-confirm next'; }
+  else if (meOk) { btn.textContent='✓ Bestätigt'; btn.className='btn-confirm done'; }
+  else if (!isMyTurn) { btn.textContent='👁 Beobachten'; btn.className='btn-confirm done'; }
+  else { btn.textContent='✓ Bestätigen'; btn.className='btn-confirm'; }
+}
+
+function renderTabs() {
+  document.getElementById('player-tabs').innerHTML = G.players.map((p,i)=>{
+    let cls='ptab';
+    if(i===G.active) cls+=' active';
+    if(i===G.roller) cls+=' is-roller';
+    if(G.confirmed[i]) cls+=' confirmed';
+    if(MP && i===ME) cls+=' is-me';
+    return `<button class="${cls}" onclick="switchPlayer(${i})">
+      <div class="ptab-check">✓</div>
+      <div class="ptab-dot" style="background:${PC[p.ci]}"></div>
+      <div class="ptab-name">${i===G.roller?'🎲 ':''}${p.name}${MP&&i===ME?' 👤':''}</div>
+      <div class="ptab-score">${total(i)}</div>
+    </button>`;
+  }).join('');
+}
+
+function switchPlayer(i) {
+  G.active = i;
+  renderHeader(); renderTabs(); renderBlock(); updateHint();
+}
+
+// ══════════════════════════════════════════════
+// SCOREBLOCK RENDER
+// ══════════════════════════════════════════════
+function renderBlock() {
+  const pi = G.active, p = G.players[pi];
+  const IW = indW(), SW = scoreW();
+  const isConf = G.confirmed[pi];
+
+  // In MP: can I edit this block?
+  const canEdit = !MP || pi === ME;
+
+  // Rose row
+  const roseRow=`<div style="display:flex;align-items:stretch;background:#ddb828;border-bottom:1.5px solid #b89010;">
+    <div style="width:${IW}px;flex-shrink:0;border-right:1.5px solid #999;background:#c4bcaa;"></div>
+    ${Array.from({length:TOTAL},(_,i)=>{
+      if(i<PZ) return `<div style="flex:1;min-width:0;background:#c4bcaa;${BL.includes(i)?'border-left:3px solid #c0392b;':''}"></div>`;
+      if(i>=DZ) return `<div style="flex:1;min-width:0;background:#b0a898;"></div>`;
+      const pzIdx=i-PZ;
+      if(pzIdx===1||pzIdx===2||pzIdx===4) return null;
+      const isGroup1=pzIdx===0,span=isGroup1?3:2,count=isGroup1?2:3;
+      const borderL=BL.includes(i)?'border-left:3px solid #c0392b;':'';
+      const roses=Array.from({length:count},()=>'🌹').join('');
+      return `<div style="flex:${span};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:3px 2px;${borderL}border-right:1.5px solid #b89010;">
+        <div style="font-size:1rem;line-height:1;letter-spacing:1px;">${roses}</div>
+      </div>`;
+    }).filter(v=>v!==null).join('')}
+    <div style="width:${SW}px;flex-shrink:0;border-left:1.5px solid #999;background:#c4bcaa;"></div>
+  </div>`;
+
+  // Labels
+  let lrow=`<div class="labels-row"><div class="lbl-ind" style="width:${IW}px;"></div>`;
+  for(let i=0;i<TOTAL;i++){
+    const isPZ=i>=PZ&&i<DZ,isDZ=i>=DZ,isB=BL.includes(i);
+    let cls='lbl-cell';
+    if(isPZ)cls+=' lbl-pz'; if(isDZ)cls+=' lbl-dz'; if(isB)cls+=' lbl-bonus';
+    let lbl='';
+    if(isPZ)lbl=PZ_LABELS[i-PZ];
+    if(isDZ){lbl=DZ_LABELS[i-DZ];if(lbl<0)cls+=' lbl-dz-neg';}
+    lrow+=`<div class="${cls}">${lbl}</div>`;
+  }
+  lrow+=`<div class="lbl-punkte" style="width:${SW}px;">Pkt</div></div>`;
+
+  // Color rows
+  const rows=COLORS.map((c,ci)=>{
+    const rd=p.rows[ci];
+    const conf=rd.crosses, pend=rd.crosses+rd.crossesRound;
+    let cells='';
+    for(let i=0;i<TOTAL;i++){
+      const isPZ=i>=PZ&&i<DZ,isDZ=i>=DZ,isB=BL.includes(i);
+      const isConf_=i<conf,isPend=i>=conf&&i<pend;
+      const frozenLast=rd.frozen&&i===conf-1&&rd.crossesRound===0;
+      let cls='cell ';
+      cls+=isDZ?'cell-dz':isPZ?'cell-pz':'cell-normal';
+      if(isB)cls+=' bonus-l';
+      if(isConf_)cls+=' marked';
+      if(isPend)cls+=' marked pending';
+      if(frozenLast)cls+=' frozen-last';
+      // Only lock if confirmed OR frozen OR not my player in MP
+      if(isConf||rd.frozen||!canEdit)cls+=' locked';
+      const handler=(isConf||rd.frozen||!canEdit)?'':` onclick="tap(${pi},${ci},${i})"`;
+      cells+=`<div class="${cls}"${handler}></div>`;
+    }
+    let scoreContent;
+    if(rd.frozen){
+      const sc=rd.score;
+      if(!isConf&&canEdit){
+        scoreContent=`<input class="score-edit" type="number" inputmode="numeric"
+          value="${sc!==null?sc:''}" placeholder="—"
+          style="font-size:${SW<32?'0.68rem':'0.8rem'}"
+          onchange="setScore(${pi},${ci},this.value)"
+          onclick="event.stopPropagation()">`;
+      } else {
+        scoreContent=sc!==null
+          ?`<div class="score-auto" style="font-size:${SW<32?'0.68rem':'0.8rem'}">${sc}</div>`
+          :`<div class="score-ph">—</div>`;
+      }
+    } else {
+      const pot=scoreAtPos(rd.crosses+rd.crossesRound);
+      scoreContent=pot!==null
+        ?`<div class="score-ph" style="color:#a0900a;font-size:${SW<32?'0.62rem':'0.72rem'}">${pot}</div>`
+        :`<div class="score-ph">—</div>`;
+    }
+    const ice=rd.frozen?`<div class="frozen-ice">❄</div>`:'';
+    return `<div class="color-row${rd.frozen?' row-frozen':''}">
+      <div class="row-ind" style="width:${IW}px;"><div class="row-circle" style="background:${c.hex};width:${IW-8}px;height:${IW-8}px;"></div></div>
+      <div style="flex:1;display:flex;">${cells}</div>
+      <div class="row-score${rd.frozen?' is-frozen':''}" style="width:${SW}px;">${ice}${scoreContent}</div>
+    </div>`;
+  }).join('');
+
+  // Bonus
+  const bonusSec=`<div class="bonus-section">
+    <div style="display:flex;align-items:stretch;gap:5px;">
+      <div style="display:flex;flex-direction:column;justify-content:space-around;padding:2px 0;gap:4px;flex-shrink:0;">
+        <div style="font-size:0.5rem;color:#888;font-family:'Cinzel',serif;white-space:nowrap;">Bonus 1.</div>
+        <div style="font-size:0.5rem;color:#777;font-family:'Cinzel',serif;white-space:nowrap;">2–4.</div>
+      </div>
+      <div style="flex:1;display:flex;gap:5px;">
+        ${BONUS_DEF.map(([bf,bo],bi)=>{
+          const fp=G.bonusFirst[bi],myBonus=p.bonus[bi];
+          const isFirst=fp===pi&&myBonus===bf,isOther=myBonus===bo;
+          return `<div style="flex:1;display:flex;flex-direction:column;gap:4px;">
+            <div class="bonus-pill${fp!==null?' earned':''}" style="width:100%;padding:4px 2px;font-size:0.64rem;${isFirst?'background:#c8a84b;font-weight:700;':fp!==null&&!isFirst?'opacity:.5;':''}">${fp!==null&&isFirst?bf+' ✓':bf}</div>
+            <div class="bonus-pill${isOther?' earned':''}" style="width:100%;padding:4px 2px;font-size:0.64rem;">${isOther?bo+' ✓':bo}</div>
+          </div>`;
+        }).join('<div style="width:1px;background:#444;flex-shrink:0;margin:2px 0;"></div>')}
+      </div>
+    </div>
+  </div>`;
+
+  // Action area — only for my own player
+  let action='';
+  if(!isConf&&canEdit){
+    const canFreeze=p.rows.some((rd,ci)=>{
+      const t=rd.crosses; return !rd.frozen&&t>=PZ+1&&t<=DZ;
+    });
+    const mode=p.turnMode;
+    const showFreeze=canFreeze&&mode!=='crosses';
+    let modeHint='';
+    if(mode==='crosses') modeHint=`<div style="font-size:.62rem;color:#5ab05a;font-family:'Cinzel',serif;letter-spacing:.5px;padding:4px 0 0;">✏️ Modus: Kreuze eintragen</div>`;
+    else if(mode==='freeze') modeHint=`<div style="font-size:.62rem;color:#8888ee;font-family:'Cinzel',serif;letter-spacing:.5px;padding:4px 0 0;">❄️ Modus: Einfrieren</div>`;
+    action=`<div class="action-strip">
+      <div style="flex:1;font-size:.62rem;color:#888;font-family:'Cinzel',serif;letter-spacing:.5px;display:flex;align-items:center;">✏️ Felder antippen</div>
+      ${showFreeze?`<button class="btn-freeze" onclick="openFreezeSheet(${pi})">❄️ Einfrieren</button>`:''}
+    </div>${modeHint}`;
+  } else if(!isConf&&!canEdit) {
+    action=`<div style="text-align:center;padding:8px;font-family:'Cinzel',serif;font-size:0.6rem;color:#666;letter-spacing:1px;">👁 Nur ansehen</div>`;
+  } else {
+    action=`<div class="action-confirmed">✓ Runde ${G.round} bestätigt</div>`;
+  }
+
+  // Read-only label for other players in MP
+  const blockLabel = MP && pi !== ME
+    ? `<div class="readonly-label">📋 ${p.name}s Block</div>`
+    : '';
+
+  document.getElementById('block-container').innerHTML=`
+    ${blockLabel}
+    <div class="scoreblock${!canEdit?' readonly':''}">
+      <div class="block-banner">
+        <div><div class="banner-logo">CALAVERA</div><div class="banner-sub">Jetzt wird abgeräumt</div></div>
+        <div class="banner-player-name">${p.name}</div>
+      </div>
+      ${lrow}${roseRow}${rows}${bonusSec}
+      <div class="gesamt-row"><div class="gesamt-lbl">👑 Gesamt</div><div class="gesamt-val">${total(pi)}</div></div>
+    </div>${action}`;
+}
+
+function indW(){return Math.min(36,Math.max(24,Math.floor(window.innerWidth/15)));}
+function scoreW(){return Math.min(38,Math.max(26,Math.floor(window.innerWidth/13)));}
+
+// ══════════════════════════════════════════════
+// VALIDATION & CELL TAP
+// ══════════════════════════════════════════════
+function validate(pi,ci,newCrossesRound){
+  const p=G.players[pi],rd=p.rows[ci],c=COLORS[ci];
+  if(rd.frozen) return `❌ ${c.label} ist bereits eingefroren`;
+  if(newCrossesRound>6) return `❌ Max. 6 Kreuze pro Runde`;
+  if(p.rows.some((r,i)=>i!==ci&&r.crossesRound>0)&&newCrossesRound>0) return `❌ Pro Runde nur eine Farbe eintragen`;
+  if(rd.crosses>=TOTAL) return `❌ ${c.label} ist bereits voll`;
+  return null;
+}
+
+function updateHint(){
+  const pi=G.active,p=G.players[pi];
+  const bar=document.getElementById('hint-bar');
+  if(G.confirmed[pi]){bar.className='hint-bar';return;}
+  if(MP&&pi!==ME){bar.className='hint-bar';return;}
+  for(let ci=0;ci<COLORS.length;ci++){
+    const rd=p.rows[ci],c=COLORS[ci],pending=rd.crosses+rd.crossesRound;
+    if(rd.frozen)continue;
+    if(pending>DZ&&pending<=TOTAL){bar.className='hint-bar warn';bar.textContent=`⚠️ ${c.label} → Todeszone (${DZ_LABELS[pending-DZ-1]} Pkt)`;return;}
+    if(pending>=PZ+1&&pending<=DZ){bar.className='hint-bar ok';bar.textContent=`💡 ${c.label} in Punktezone – ${scoreAtPos(pending)} Pkt. Einfrieren?`;return;}
+  }
+  bar.className='hint-bar';
+}
+
+function tap(pi,ci,idx){
+  if(G.gameOver){showGameOver();return;}
+  if(MP&&pi!==ME){setHintErr('❌ Du kannst nur deinen eigenen Block bearbeiten');return;}
+  const rd=G.players[pi].rows[ci],p=G.players[pi];
+  if(rd.frozen){setHintErr(`❌ ${COLORS[ci].label} ist eingefroren ❄️`);return;}
+  if(G.confirmed[pi]){setHintErr('❌ Diese Runde bereits bestätigt');return;}
+  if(p.turnMode==='freeze'){setHintErr('❌ Einfrieren gewählt – kein Kreuz eintragen möglich');return;}
+  const confirmed=rd.crosses,current=rd.crosses+rd.crossesRound;
+  if(idx<confirmed){setHintErr('❌ Bestätigte Kreuze können nicht entfernt werden');return;}
+  if(idx<current){
+    rd.crossesRound=idx-confirmed;
+    if(p.rows.every(r=>r.crossesRound===0))p.turnMode=null;
+    save();renderBlock();renderTabs();updateHint();return;
+  }
+  const newRound=idx+1-confirmed,err=validate(pi,ci,newRound);
+  if(err){setHintErr(err);return;}
+  p.turnMode='crosses';
+  rd.crossesRound=newRound;
+  const newTotal=rd.crosses+rd.crossesRound;
+  if(newTotal>DZ){freezeRow(pi,ci,true);return;}
+  if(newTotal>=TOTAL){freezeRow(pi,ci,false);return;}
+  save();renderBlock();renderTabs();updateHint();
+}
+
+function setHintErr(msg){
+  const bar=document.getElementById('hint-bar');
+  bar.className='hint-bar err';bar.textContent=msg;
+  clearTimeout(bar._t);bar._t=setTimeout(()=>updateHint(),2500);
+}
+
+// ══════════════════════════════════════════════
+// FREEZE
+// ══════════════════════════════════════════════
+function freezeRow(pi,ci,isDead){
+  const rd=G.players[pi].rows[ci];
+  rd.crosses+=rd.crossesRound;rd.crossesRound=0;rd.frozen=true;
+  const sc=scoreAtPos(rd.crosses);rd.score=sc;
+  showToast(sc!==null?`${COLORS[ci].label} eingefroren – ${sc} Pkt ❄️`:`${COLORS[ci].label} eingefroren ❄️`);
+  checkAndAwardBonus();
+  if(checkGameOver())return;
+  save();renderBlock();renderTabs();renderRanking();updateHint();
+}
+
+function openFreezeSheet(pi){
+  if(G.gameOver){showGameOver();return;}
+  if(MP&&pi!==ME){return;}
+  if(G.confirmed[pi]){showToast('Bereits bestätigt');return;}
+  const p=G.players[pi];
+  if(p.turnMode==='crosses'){setHintErr('❌ Kreuze eingetragen – kein Einfrieren möglich');return;}
+  const opts=COLORS.map((c,ci)=>{
+    const rd=p.rows[ci],t=rd.crosses+rd.crossesRound;
+    if(rd.frozen||t<PZ+1||t>DZ)return null;
+    return {c,ci,total:t,score:scoreAtPos(t)};
+  }).filter(Boolean);
+  if(!opts.length){showToast('Keine Reihe in der Punktezone');return;}
+  document.getElementById('freeze-options').innerHTML=opts.map(o=>`
+    <div class="freeze-opt" style="border-color:${o.c.hex};" onclick="doFreeze(${pi},${o.ci})">
+      <div class="freeze-opt-left"><div class="freeze-dot" style="background:${o.c.hex};"></div><div class="freeze-name">${o.c.label} <span style="font-size:.62rem;color:#888;">(${o.total} Kreuze)</span></div></div>
+      <div class="freeze-score">${o.score!==null?o.score+' Pkt':'–'}</div>
+    </div>`).join('');
+  document.getElementById('freeze-sheet').classList.add('open');
+}
+
+function doFreeze(pi,ci){
+  closeFreezeSheet();
+  const p=G.players[pi];
+  if(p.turnMode==='crosses'){setHintErr('❌ Kreuze eingetragen – kein Einfrieren möglich');return;}
+  p.turnMode='freeze';
+  freezeRow(pi,ci,false);
+}
+function closeFreezeSheet(){document.getElementById('freeze-sheet').classList.remove('open');}
+
+// ══════════════════════════════════════════════
+// CONFIRM / ADVANCE
+// ══════════════════════════════════════════════
+function onConfirm(){
+  if(G.confirmed.every(Boolean)){advanceRound();return;}
+  if(G.confirmed[G.active]){showToast('Bereits bestätigt ✓');return;}
+  if(MP&&G.active!==ME){showToast('Du kannst nur deinen eigenen Zug bestätigen');return;}
+  const p=G.players[G.active];
+  const pendingRows=p.rows.filter(rd=>rd.crossesRound>0);
+  if(pendingRows.length>1){setHintErr(`❌ Kreuze in ${pendingRows.length} Reihen – nur eine Farbe pro Runde`);return;}
+  commitPlayer(G.active);
+}
+
+function commitPlayer(pi){
+  const p=G.players[pi];
+  p.rows.forEach(rd=>{
+    if(rd.crossesRound>0&&!rd.frozen){
+      rd.crosses+=rd.crossesRound;rd.crossesRound=0;
+      if(rd.crosses>DZ||rd.crosses>=TOTAL){rd.frozen=true;rd.score=scoreAtPos(rd.crosses);}
+    }
+  });
+  G.confirmed[pi]=true;G.players[pi].turnMode=null;
+  checkAndAwardBonus();
+  if(checkGameOver())return;
+  save();
+  const next=G.players.findIndex((_,i)=>!G.confirmed[i]);
+  if(next!==-1&&!MP)G.active=next; // in MP: keep own tab active
+  renderAll();
+  if(G.confirmed.every(Boolean)){showToast('Alle bestätigt – Nächste Runde ▶');}
+  else{const rem=G.players.filter((_,i)=>!G.confirmed[i]).map(p=>p.name).join(', ');showToast(`✓ – noch: ${rem}`);}
+}
+
+function advanceRound(){
+  G.round++;G.roller=(G.roller+1)%G.players.length;
+  G.active=MP?ME:G.roller;
+  G.confirmed=G.players.map(()=>false);
+  G.players.forEach(p=>{p.rows.forEach(rd=>rd.crossesRound=0);p.turnMode=null;});
+  save();renderAll();
+  showToast(`Runde ${G.round} – ${G.players[G.roller].name} würfelt 🎲`);
+}
+
+// ══════════════════════════════════════════════
+// BONUS & GAME OVER
+// ══════════════════════════════════════════════
+function checkAndAwardBonus(){
+  for(let bi=0;bi<3;bi++){
+    const thresh=BL_THRESHOLD[bi];
+    const reached=G.players.map(p=>p.rows.every(rd=>rd.crosses>=thresh));
+    const alreadyFirst=G.bonusFirst[bi]!==null;
+    const newlyReached=G.players.map((p,pi)=>({p,pi})).filter(({p,pi})=>reached[pi]&&p.bonus[bi]===null);
+    if(!newlyReached.length)continue;
+    if(!alreadyFirst){
+      if(newlyReached.length===1){const{pi}=newlyReached[0];G.bonusFirst[bi]=pi;G.players[pi].bonus[bi]=BONUS_DEF[bi][0];}
+      else{newlyReached.forEach(({p,pi})=>{if(G.bonusFirst[bi]===null)G.bonusFirst[bi]=pi;p.bonus[bi]=BONUS_DEF[bi][0];});}
+    } else {
+      newlyReached.forEach(({p})=>{p.bonus[bi]=BONUS_DEF[bi][1];});
+    }
+  }
+}
+
+function isGameOver(){return G.players.some(p=>p.rows.every(r=>r.frozen));}
+
+function checkGameOver(){
+  if(!isGameOver())return false;
+  G.players.forEach((p,pi)=>{
+    if(!G.confirmed[pi]){
+      p.rows.forEach(rd=>{if(rd.crossesRound>0&&!rd.frozen){rd.crosses+=rd.crossesRound;rd.crossesRound=0;if(rd.crosses>DZ||rd.crosses>=TOTAL){rd.frozen=true;rd.score=scoreAtPos(rd.crosses);}}});
+      G.confirmed[pi]=true;p.turnMode=null;
+    }
+  });
+  checkAndAwardBonus();
+  G.gameOver=true;
+  save();
+  showGameOver();
+  return true;
+}
+
+function showGameOver(){
+  const sorted=G.players.map((p,i)=>({p,i,t:total(i)})).sort((a,b)=>b.t-a.t);
+  const medals=['🥇','🥈','🥉','4️⃣'],rankClasses=['rank1','rank2','rank3','rank4'];
+  const maxPts=sorted[0].t;
+  document.getElementById('gameover-podium').innerHTML=sorted.map(({p,i,t},rank)=>`
+    <div class="go-card ${rankClasses[rank]||'rank4'}">
+      <div class="go-medal">${medals[rank]||rank+1}</div>
+      <div class="go-dot" style="background:${PC[p.ci]}"></div>
+      <div class="go-info">
+        <div class="go-name">${p.name}${MP&&i===ME?' (Du)':''}</div>
+        <div class="go-detail">${p.rows.map((r,ci)=>r.frozen&&r.score!==null?`<span style="color:${COLORS[ci].hex}">${r.score}</span>`:`<span style="color:#555">–</span>`).join(' ')} + ${p.bonus.reduce((s,b)=>s+(b||0),0)}</div>
+        ${t===maxPts&&rank===0?'<div class="go-winner-badge">👑 Gewinner</div>':''}
+      </div>
+      <div class="go-pts">${t}</div>
+    </div>`).join('');
+  document.getElementById('gameover-overlay').style.display='flex';
+}
+
+function total(pi){
+  const p=G.players[pi];
+  return p.rows.reduce((s,r)=>s+(r.frozen&&r.score!==null?r.score:0),0)+p.bonus.reduce((s,b)=>s+(b||0),0);
+}
+
+function setScore(pi,ci,val){
+  const v=val===''?null:parseInt(val);
+  G.players[pi].rows[ci].score=isNaN(v)?null:v;
+  save();renderTabs();renderRanking();
+}
+
+// ══════════════════════════════════════════════
+// SETUP (local)
+// ══════════════════════════════════════════════
+function renderSetup(){
+  document.getElementById('player-list').innerHTML=G.players.map((p,i)=>
+    `<div class="p-row">
+      <div class="p-swatch" style="background:${PC[p.ci]}"></div>
+      <input class="p-input" type="text" value="${p.name}" placeholder="Name"
+        onchange="G.players[${i}].name=this.value||'Spieler ${i+1}';">
+      ${G.players.length>2?`<button class="p-rm" onclick="rmPlayer(${i})">✕</button>`:''}
+    </div>`).join('');
+}
+function addPlayer(){
+  if(G.players.length>=4){showToast('Max. 4 Spieler');return;}
+  G.players.push(mkP(`Spieler ${G.players.length+1}`,G.players.length));
+  renderSetup();
+}
+function rmPlayer(i){
+  if(G.players.length<=2)return;
+  G.players.splice(i,1);renderSetup();
+}
+
+// ══════════════════════════════════════════════
+// RANKING
+// ══════════════════════════════════════════════
+function renderRanking(){
+  const sorted=G.players.map((p,i)=>({...p,i,t:total(i)})).sort((a,b)=>b.t-a.t);
+  const medals=['🥇','🥈','🥉','4️⃣'];
+  document.getElementById('rank-list').innerHTML=sorted.map((p,rank)=>
+    `<div class="rank-card ${rank===0?'first':''}">
+      <div class="rank-medal">${medals[rank]||rank+1}</div>
+      <div class="rank-dot" style="background:${PC[p.ci]}"></div>
+      <div style="flex:1">
+        <div class="rank-name">${p.name}${MP&&p.i===ME?' 👤':''}</div>
+        <div class="rank-sub">${p.rows.filter(r=>r.frozen).length}/4 eingefroren · ${p.rows.reduce((s,r)=>s+r.crosses,0)} Kreuze</div>
+      </div>
+      <div class="rank-pts">${p.t}</div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════════
+// NEW GAME / RESTART
+// ══════════════════════════════════════════════
+function newGame(){
+  if(!confirm('Neues Spiel? Alle Punkte werden zurückgesetzt.'))return;
+  restartGame();
+}
+function restartGame(){
+  const names=G.players.map(p=>p.name);
+  G={players:names.map((n,i)=>mkP(n,i)),round:1,roller:0,active:MP?ME:0,
+     confirmed:names.map(()=>false),bonusFirst:[null,null,null],gameOver:false};
+  document.getElementById('gameover-overlay').style.display='none';
+  save();renderAll();showScreen('score');
+}
+
+// ══════════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════════
+function showToast(m){
+  const t=document.getElementById('toast');
+  t.textContent=m;t.classList.add('show');
+  clearTimeout(t._to);t._to=setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+window.addEventListener('resize',()=>renderBlock());
+init();
+</script>
+</body>
+</html>

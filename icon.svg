@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Background -->
+  <rect width="512" height="512" rx="80" fill="#1a1a1a"/>
+  <!-- Gold border -->
+  <rect x="8" y="8" width="496" height="496" rx="74" fill="none" stroke="#c8a84b" stroke-width="12"/>
+
+  <!-- Skull body -->
+  <ellipse cx="256" cy="220" rx="130" ry="140" fill="#f0ece0"/>
+  <!-- Jaw -->
+  <rect x="176" y="310" width="160" height="70" rx="16" fill="#f0ece0"/>
+  <!-- Jaw teeth dividers -->
+  <line x1="216" y1="312" x2="216" y2="378" stroke="#1a1a1a" stroke-width="6"/>
+  <line x1="256" y1="312" x2="256" y2="378" stroke="#1a1a1a" stroke-width="6"/>
+  <line x1="296" y1="312" x2="296" y2="378" stroke="#1a1a1a" stroke-width="6"/>
+  <!-- Jaw bottom rounded -->
+  <rect x="176" y="355" width="160" height="28" rx="14" fill="#f0ece0"/>
+
+  <!-- Left eye -->
+  <ellipse cx="210" cy="210" rx="38" ry="42" fill="#1a1a1a"/>
+  <ellipse cx="210" cy="210" rx="28" ry="32" fill="#c8a84b" opacity="0.3"/>
+
+  <!-- Right eye -->
+  <ellipse cx="302" cy="210" rx="38" ry="42" fill="#1a1a1a"/>
+  <ellipse cx="302" cy="210" rx="28" ry="32" fill="#c8a84b" opacity="0.3"/>
+
+  <!-- Nose -->
+  <path d="M256 240 L240 268 L272 268 Z" fill="#1a1a1a"/>
+
+  <!-- Decorative dots cheeks -->
+  <circle cx="168" cy="240" r="6" fill="#c8a84b"/>
+  <circle cx="152" cy="255" r="4" fill="#c8a84b"/>
+  <circle cx="344" cy="240" r="6" fill="#c8a84b"/>
+  <circle cx="360" cy="255" r="4" fill="#c8a84b"/>
+
+  <!-- Decorative forehead line -->
+  <path d="M200 155 Q256 135 312 155" stroke="#c8a84b" stroke-width="4" fill="none"/>
+
+  <!-- CALAVERA text -->
+  <text x="256" y="448" text-anchor="middle" font-family="serif" font-size="52" font-weight="bold" fill="#c8a84b" letter-spacing="4">CALAVERA</text>
+</svg>
